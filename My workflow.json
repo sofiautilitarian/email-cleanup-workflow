@@ -1,0 +1,229 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c9d4c047-0d6d-45db-bfdc-63c35d6e0700",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TXW2rDJ35qOQR7HP",
+          "mode": "list",
+          "cachedResultName": "Estonia",
+          "cachedResultUrl": "/projects/js6XLp16gF7fkWuo/datatables/TXW2rDJ35qOQR7HP"
+        },
+        "matchType": "allConditions",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9ed150f2-5569-4465-9efd-168e4dec3405",
+      "name": "Get row(s)",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3715a4c5-50d7-405d-8a6f-73c9b81b037e",
+              "name": "Column_2",
+              "value": "={{ $json.Column_2 }}",
+              "type": "string"
+            },
+            {
+              "id": "240bc74e-294e-4a14-ac80-296a149f2b48",
+              "name": "Column_3",
+              "value": "={{ $json.Column_3 }}",
+              "type": "string"
+            },
+            {
+              "id": "5cd2179d-7f3d-48bb-9014-2ba7e1a78ac2",
+              "name": "Column_4",
+              "value": "={{ $json.Column_4 }}",
+              "type": "string"
+            },
+            {
+              "id": "7605947c-8086-45cc-a208-c5cb77600e42",
+              "name": "Column_5",
+              "value": "={{ $json.Column_5 }}",
+              "type": "string"
+            },
+            {
+              "id": "d025e7d5-9704-430a-b749-a373b10ac59a",
+              "name": "Column_6",
+              "value": "={{ $json.Column_6 }}",
+              "type": "string"
+            },
+            {
+              "id": "17b7ecb7-54e6-4302-ba67-8768c6a52d9f",
+              "name": "Column_7",
+              "value": "={{ $json.Column_7 }}",
+              "type": "string"
+            },
+            {
+              "id": "9e72719e-7f10-4b2f-b53e-c67950baf5a1",
+              "name": "Column_8",
+              "value": "={{ $json.Column_8 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9c54e0ff-f51e-45bf-99b1-ba434e3b42e6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simple email validator\nfunction isEmail(email) {\n  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\n}\n\nconst results = [];\nconst seen = new Set();\n\nfor (const item of items) {\n  for (let i = 2; i <= 8; i++) {\n    let raw = item.json[`Column_${i}`];\n\n    if (!raw) continue;\n\n    // Clean line breaks and spaces\n    const email = raw\n      .toString()\n      .replace(/[\\r\\n]/g, \"\")\n      .trim()\n      .toLowerCase();\n\n    // Skip header text like \"Website Emails\"\n    if (!email.includes(\"@\")) continue;\n\n    // Validate + dedupe\n    if (isEmail(email) && !seen.has(email)) {\n      seen.add(email);\n      results.push({\n        json: {\n          email\n        }\n      });\n    }\n  }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "95f152e1-762f-4819-b6f2-54f8573b10b5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    emails: items\n      .map(i => i.json.email)\n      .filter(Boolean)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "fe6923cb-75f7-4d59-acdd-9b49fdd69e7d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "duplicateItem": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8ad2829-978a-4eab-9560-48cc8195445b",
+              "name": "emails",
+              "value": "={{$json.emails.join(\" \")}}",
+              "type": "string"
+            },
+            {
+              "id": "592544c5-728d-4119-8fbf-c0d809559639",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "f0ba3495-5974-4a5b-82b8-d0a8ab0031df",
+      "name": "Edit Fields1",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "54544832-fd48-4fb6-b184-7c366c9e373c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7cb76ebfb297c837efe9742df468e5861a352829ba7b1a74d8657604d9f6e5ad"
+  },
+  "id": "UfOosCjVUtRe_OVx6D9N6",
+  "tags": []
+}
